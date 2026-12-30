@@ -1,6 +1,6 @@
 # False Start
 
-A personal agent that checks whether an open GitHub bounty is worth starting. It follows a shortlist, flags evidence of competing work, and reports changes since its last run. Click through three fictional $250 issues in the [interactive demo](https://singhaditya21.github.io/false-start/).
+A personal agent that checks whether an open GitHub bounty is worth starting. It follows a shortlist, flags evidence of competing work, and reports changes since its last run. To try three fictional $250 issues, download [index.html](https://github.com/singhaditya21/false-start/raw/refs/heads/main/index.html) and open it in a browser. The file works offline.
 
 I built this for Fly.io Hack-mas after seeing how often a promising issue still says “open” after someone has taken the work. Some projects even assign a reviewer before hiring a contributor. The agent makes each recommendation traceable to the public source and leaves the decision with the contributor.
 
