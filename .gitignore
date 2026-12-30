@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.false-start/
+*.html
+!index.html
+.env*
