@@ -46,6 +46,7 @@ class PublicBoundary(unittest.TestCase):
         ):
             with self.subTest(route=route), self.assertRaises(HTTPError) as err:
                 urlopen(self.url + route, timeout=2)
+            err.exception.close()
             self.assertEqual(err.exception.code, 404)
 
 

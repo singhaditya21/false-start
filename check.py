@@ -32,12 +32,22 @@ def github_cli(path):
 
 def connector():
     raw = subprocess.check_output(
-        ["sprite-env", "connectors", "find", "github"], timeout=8
+        ["sprite-env", "connectors", "find", "github-public"], timeout=8
     )
     reply = json.loads(raw)
     if reply.get("match") != "connected":
         raise ValueError("GitHub connector unavailable or ambiguous")
-    return reply["connector"]["gateway_base_url"].rstrip("/")
+    # Discovery also matches similar names and the generic GitHub OAuth provider.
+    entry = reply["connector"]
+    gateway = entry.get("gateway_base_url", "").rstrip("/")
+    if (
+        entry.get("display_name") != "github-public"
+        or entry.get("provider") != "custom_api"
+        or entry.get("base_api_url", "").rstrip("/") != "https://api.github.com"
+        or not re.fullmatch(r"http://sprite[.]internal/v1/gateway/custom_api/[A-Za-z0-9_-]+", gateway)
+    ):
+        raise ValueError("Expected the public GitHub API connector on this Sprite")
+    return gateway
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -120,7 +130,9 @@ def inspect(slug, get):
             note(
                 1, "Timeline capped at 300 events. Check the latest activity manually."
             )
-    except (urllib.error.URLError, TimeoutError, OSError):
+    except (urllib.error.URLError, TimeoutError, OSError) as err:
+        if isinstance(err, urllib.error.HTTPError):
+            err.close()
         note(
             1,
             "Could not read the complete timeline. Check for competition before starting.",

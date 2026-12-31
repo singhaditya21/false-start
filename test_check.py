@@ -119,13 +119,38 @@ class CheckTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check.connector()
 
+    @patch("check.subprocess.check_output")
+    def test_rejects_wrong_host_provider_or_fuzzy_name(self, call):
+        valid = dict(
+            provider="custom_api",
+            display_name="github-public",
+            base_api_url="https://api.github.com",
+            gateway_base_url="http://sprite.internal/v1/gateway/custom_api/test",
+        )
+        for key, value in (
+            ("base_api_url", "https://api.github.com.example.org"),
+            ("gateway_base_url", "https://example.org"),
+            ("display_name", "github-public-backup"),
+            ("provider", "github"),
+        ):
+            call.return_value = json.dumps(
+                dict(match="connected", connector={**valid, key: value})
+            )
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                check.connector()
+
     @patch("check.urllib.request.build_opener")
     @patch("check.subprocess.check_output")
     def test_no_authorization_or_writes(self, call, opener):
         call.return_value = json.dumps(
             dict(
                 match="connected",
-                connector={"gateway_base_url": "https://gateway.example/github/"},
+                connector={
+                    "display_name": "github-public",
+                    "provider": "custom_api",
+                    "base_api_url": "https://api.github.com",
+                    "gateway_base_url": "http://sprite.internal/v1/gateway/custom_api/test/",
+                },
             )
         )
         opener.return_value.open.return_value.__enter__.return_value.read.return_value = (
@@ -134,8 +159,9 @@ class CheckTests(unittest.TestCase):
         check.fetch(check.connector())("/repos/sample/directory")
         request = opener.return_value.open.call_args.args[0]
         self.assertEqual(
-            request.full_url, "https://gateway.example/github/repos/sample/directory"
+            request.full_url, "http://sprite.internal/v1/gateway/custom_api/test/repos/sample/directory"
         )
+        self.assertEqual(call.call_args.args[0], ["sprite-env", "connectors", "find", "github-public"])
         self.assertEqual(request.get_method(), "GET")
         self.assertFalse(request.has_header("Authorization"))
 

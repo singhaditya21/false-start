@@ -133,7 +133,7 @@ def render(rows, mode):
         """<details><summary>Run the demo yourself</summary>
         <p>With Python 3.10 or later, run this from the False Start repository. Open <code>demo.html</code> and compare the three decisions. The examples use local fixtures and need no GitHub login.</p>
         <pre><code>python3 check.py --demo --out demo.html</code></pre>
-        <p>To try the connector on a Fly.io Sprite, connect GitHub and substitute a real public issue below. The command reads repository metadata, the issue and up to 300 timeline events.</p>
+        <p>To try the connector on a Fly.io Sprite, set up the <code>github-public</code> Custom API connector as described in the README and substitute a public issue below. The command reads repository metadata, the issue and up to 300 timeline events.</p>
         <pre><code>python3 check.py OWNER/REPOSITORY#123 --out brief.html</code></pre>
         <p>Check the command succeeded before opening the file. An older report can remain after a failed run. Review any live results privately.</p>
         </details>"""
